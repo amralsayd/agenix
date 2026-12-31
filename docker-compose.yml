@@ -1,0 +1,82 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: project/Dockerfile
+    image: agenix-app
+    restart: "no"
+    init: true
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3400"
+      DATA_DIR: /data
+      WEB_DIR: /web
+      # Optional. Read from .env; agents that use agent-bridge do not need it.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # The interactive browser works in its own container and reaches the web only through the gate of the app.
+      BROWSER_URL: ws://browser:3000
+      GATE_ADDRESS: app
+      GATE_BIND: 0.0.0.0
+      SCRIPTS_SOCKET: /scripts/scripts.sock
+    networks: [default, browsing]
+    # Loopback only: the app has no login.
+    ports:
+      - "127.0.0.1:3400:3400"
+      # Receives webhooks and nothing else. A tunnel or a reverse proxy may point here, never to 3400.
+      - "127.0.0.1:3401:3401"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data:/data
+      - ./project/config:/app/config:ro
+      - scripts:/scripts
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3400/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  browser:
+    build: ./browser
+    image: agenix-browser
+    restart: "no"
+    init: true
+    mem_limit: 1g
+    shm_size: 256m
+    networks: [browsing]
+
+  # Runs the scripts of workflows. No network at all, nothing of the project, and no keys.
+  runner:
+    build: ./runner
+    image: agenix-runner
+    restart: "no"
+    init: true
+    network_mode: none
+    ipc: none
+    read_only: true
+    # Root here can only change users and stop their processes; scripts themselves run without any of this.
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID, KILL, CHOWN, DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 128
+    cpus: 2
+    environment:
+      APP_GID: "${HOST_GID:-1000}"
+    tmpfs: ["/work:size=256m,mode=755"]
+    volumes:
+      - scripts:/socket
+
+volumes:
+  scripts:
+
+networks:
+  # No way out of it: neither to the internet nor to the computer.
+  browsing:
+    internal: true
+    # A small range of its own, so it takes none of the ranges Docker shares between your projects.
+    ipam:
+      config:
+        - subnet: 198.18.77.0/28

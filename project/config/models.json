@@ -1,0 +1,44 @@
+[
+  {
+    "id": "stand-in",
+    "name": "المزوّد البديل",
+    "provider": "stand-in",
+    "description": "تجريبي، يعرض ما وصل إلى الوكيل ولا يحلله",
+    "efforts": [],
+    "inputPerMTok": 0,
+    "outputPerMTok": 0
+  },
+  {
+    "id": "claude-opus-5-6",
+    "name": "Claude Opus 5.6",
+    "provider": "anthropic",
+    "description": "الأقوى في التحليل والكتابة",
+    "efforts": ["low", "medium", "high", "xhigh", "max"],
+    "inputPerMTok": 4,
+    "outputPerMTok": 20,
+    "maxTokens": 64000,
+    "note": "تحتفظ Anthropic ببيانات هذا النموذج 30 يوماً"
+  },
+  {
+    "id": "claude-sonnet-5-6",
+    "name": "Claude Sonnet 5.6",
+    "provider": "anthropic",
+    "description": "متوازن بين الجودة والتكلفة",
+    "default": true,
+    "efforts": ["low", "medium", "high", "xhigh", "max"],
+    "inputPerMTok": 2,
+    "outputPerMTok": 10,
+    "maxTokens": 64000
+  },
+  {
+    "id": "claude-haiku-5-5",
+    "name": "Claude Haiku 5.5",
+    "provider": "anthropic",
+    "description": "الأسرع والأقل تكلفة",
+    "efforts": ["low", "medium", "high", "xhigh", "max"],
+    "inputPerMTok": 0.1,
+    "outputPerMTok": 0.5,
+    "maxTokens": 64000,
+    "longPrompt": { "over": 100000, "inputPerMTok": 0.5, "outputPerMTok": 2.5 }
+  }
+]

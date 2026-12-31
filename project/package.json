@@ -1,0 +1,29 @@
+{
+  "name": "agenix-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test 'test/**/*.test.js'"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "@bytebase/dbhub": "2.9.0",
+    "@fastify/multipart": "10.1.10",
+    "@fastify/static": "11.0.0",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@mozilla/readability": "0.6.0",
+    "csv-parse": "7.0.3",
+    "fastify": "5.12.10",
+    "linkedom": "0.18.15",
+    "mysql2": "3.27.0",
+    "pg": "8.23.1",
+    "playwright-core": "1.66.1",
+    "read-excel-file": "9.3.34",
+    "yauzl": "3.4.0"
+  }
+}
